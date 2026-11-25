@@ -1,5 +1,6 @@
 //external imports
 const express = require("express");
+const http = require("http");
 const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const path = require("path");
@@ -16,7 +17,12 @@ const usersRouter = require("./routers/usersRouter");
 const inboxRouter = require("./routers/inboxRouter");
 
 const app = express();
+const server = http.createServer(app);
 dotenv.config();
+
+// socket creation
+const io = require("socket.io")(server);
+global.io = io;
 
 // set moment as app locals
 app.locals.moment = moment;
@@ -51,6 +57,6 @@ app.use(notFoundHandler);
 //common error handler
 app.use(errorHandler);
 
-app.listen(process.env.PORT, () =>
+server.listen(process.env.PORT, () =>
   console.log(`app listening to port ${process.env.PORT}`),
 );
