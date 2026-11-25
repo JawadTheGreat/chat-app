@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const dotenv = require("dotenv");
 const path = require("path");
 const cookieParser = require("cookie-parser");
+const moment = require("moment");
 
 //internal imports
 const {
@@ -16,6 +17,9 @@ const inboxRouter = require("./routers/inboxRouter");
 
 const app = express();
 dotenv.config();
+
+// set moment as app locals
+app.locals.moment = moment;
 
 //database connection
 mongoose

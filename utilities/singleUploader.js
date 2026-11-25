@@ -1,3 +1,4 @@
+// external imports
 const multer = require("multer");
 const path = require("path");
 const createError = require("http-errors");
@@ -24,7 +25,11 @@ function uploader(
       const fileExt = path.extname(file.originalname);
 
       const fileName =
-        file.originalname.replace(fileExt, "").split(" ").join("-") +
+        file.originalname
+          .replace(fileExt, "")
+          .toLowerCase()
+          .split(" ")
+          .join("-") +
         "-" +
         Date.now();
 
