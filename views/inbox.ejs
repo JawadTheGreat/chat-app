@@ -7,7 +7,7 @@
         <% data.forEach(function(conversation) { %>
           <!-- conversation creator is same to logged in user, so we need to show participant name and avatar -->
           <% if(conversation.creator.id == loggedInUser.userid) { %>
-            <div class="conversation" onclick="getMessages('<%= conversation._id %>', '<%= conversation.participant.name %>')">
+            <div class="conversation" onclick="getMessages('<%= conversation._id %>', '<%= conversation.participant.name %>')" id="<%= conversation._id %>">
               <% if (conversation.participant.avatar) { %>
               <img src="./uploads/avatars/<%= conversation.participant.avatar %>" alt="<%= conversation.participant.name %>" />
               <% } else { %>
@@ -17,7 +17,7 @@
               <div class="conversation-date"><%= moment(conversation.last_updated).fromNow() %></div>
             </div>
           <% } else { %>
-            <div class="conversation" onclick="getMessages('<%= conversation._id %>', '<%= conversation.creator.name %>')">
+            <div class="conversation" onclick="getMessages('<%= conversation._id %>', '<%= conversation.creator.name %>')" id="<%= conversation._id %>">
               <% if (conversation.creator.avatar) { %>
               <img src="./uploads/avatars/<%= conversation.creator.avatar %>" alt="<%= conversation.creator.name %>" />
               <% } else { %>
@@ -41,7 +41,7 @@
 
       <div id="chat-title">
         <span id="conversation-partner"></span>
-        <img src="./images/trash.png" alt="Delete Conversation" />
+        <img src="./images/trash.png" alt="Delete Conversation" onclick="deleteConversation(current_conversation_id)"/>
       </div>
 
       <!-- placeholder div if no messages are in messages area -->
@@ -66,7 +66,8 @@
 
       const form = document.querySelector('#chat-form');
       const messageContainer = document.querySelector('#chat-message-list');
-      const chatTitleContainer = document.querySelector('#conversation-partner');
+      const chatTitleContainer = document.querySelector('#chat-title')
+      const chatTitle = document.querySelector('#conversation-partner');
       const loggedinUserId = '<%= loggedInUser.userid %>';
       const loggedinUserName = '<%= loggedInUser.username %>';
       let participant = null; // selected conversation participant object
@@ -173,8 +174,9 @@
               } else if(data.messages.length === 0) {
                 messageContainer.innerHTML = '<div class="message-row"></div>';
               }
-
-              chatTitleContainer.textContent = current_conversation_name;
+              
+              chatTitleContainer.style.display = "grid";
+              chatTitle.textContent = current_conversation_name;
             }
         } else {
           messagesFailureToast.showToast();
@@ -212,7 +214,36 @@
           sendMessageFailureToast.showToast();
         }
       }
-      
+
+      //delete conversation function
+      async function deleteConversation(conversation_id) {
+
+        const deleteToast = Toastify({
+          text: "Conversation was deleted successfully",
+          duration: 3000,
+        })
+
+        const deleteErrorToast = Toastify({
+          text: "Could not delete the conversation!",
+          duration: 3000,
+        })
+
+        let response = await fetch(`/inbox/messages/${conversation_id}`, {
+          method: "DELETE",
+        });
+
+        let result = await response.json();
+
+        if(result.errors){
+          deleteErrorToast.showToast();
+        } else{
+          deleteToast.showToast();
+          messageContainer.innerHTML = '<div class="nothing">select a conversation</div>'
+          form.style.visibility = 'hidden'
+          chatTitleContainer.style.display = "none";
+          document.querySelector(`#${CSS.escape(conversation_id)}`)?.remove(); //query selector cannot select ids starting with number and special characters
+        }
+      }
     </script>
   </body>
 </html>

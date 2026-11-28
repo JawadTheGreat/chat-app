@@ -197,10 +197,38 @@ async function sendMessage(req, res, next) {
   }
 }
 
+//delete a conversation
+async function deleteConversation(req, res, next) {
+  try {
+    //delete the conversation
+    const conversation = await Conversation.findByIdAndDelete({
+      _id: req.params.conversation_id,
+    });
+
+    //delete the messages inside the conversation
+    const messages = await Message.deleteMany({
+      conversation_id: req.params.conversation_id,
+    });
+
+    res.status(200).json({
+      message: "Conversation was deleted successfully",
+    });
+  } catch (err) {
+    res.status(500).json({
+      errors: {
+        common: {
+          message: "Could not delete the conversation!",
+        },
+      },
+    });
+  }
+}
+
 module.exports = {
   getInbox,
   searchUser,
   addConversation,
   getMessages,
   sendMessage,
+  deleteConversation,
 };

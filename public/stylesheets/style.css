@@ -407,7 +407,7 @@ input[type="submit"]:active {
 }
 
 #chat-title {
-  display: grid;
+  display: none;
   grid: 36px / 1fr 36px;
   align-content: center;
   align-items: center;
