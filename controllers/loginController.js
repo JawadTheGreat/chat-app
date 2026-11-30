@@ -33,7 +33,7 @@ async function login(req, res, next) {
           mobile: user.phone,
           email: user.email,
           avatar: user.avatar || null,
-          role: "user",
+          role: user.role || "user",
         };
 
         //generate token
